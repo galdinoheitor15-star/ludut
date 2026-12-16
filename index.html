@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludut: calçados femininos com nome, em Vitória e Recife</title>
+<meta name="description" content="Tamancos, sandálias, slingbacks, rasteiras e presentes da Ludut, a única que nomeia cada calçado com o seu nome. Monte o pedido e envie pelo WhatsApp.">
+<!-- Tirar o noindex quando a loja aprovar os preços e dados -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a0006">
+<meta property="og:title" content="Ludut">
+<meta property="og:description" content="A única que nomeia cada calçado com o seu nome.">
+<meta property="og:image" content="https://galdinoheitor15-star.github.io/ludut/img/capa.jpg">
+<meta property="og:url" content="https://galdinoheitor15-star.github.io/ludut/">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/playfair-i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css?v=9">
+<link rel="stylesheet" href="css/palco.css?v=9">
+<link rel="stylesheet" href="css/loja.css?v=9">
+<script>document.documentElement.classList.add('carregando'); setTimeout(function () { var r = document.documentElement; if (r.classList.contains('carregando')) { r.classList.remove('carregando'); var c = document.getElementById('carga'); if (c) c.remove(); } }, 12000);</script>
+</head>
+<body>
+<a class="pula" href="#colecao">Ir para a coleção</a>
+
+<header class="topo topo--palco">
+  <a class="topo__logo" href="#inicio" aria-label="Ludut, início"><span class="logo"></span></a>
+  <nav class="topo__nav" aria-label="Principal"><a href="#nomes">Nomes</a><a href="#colecao">Coleção</a><a href="#presentes">Presentes</a><a href="#lojas">Lojas</a></nav>
+  <div class="topo__dir">
+    <button type="button" id="abreSacola" class="topo__sacola" aria-label="Sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 3V7a3 3 0 0 1 6 0v4"/></svg><span id="sacolaN">0</span></button>
+    <button type="button" id="abreMenu" class="topo__menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="palco" id="inicio" aria-label="Destaques da coleção">
+  <canvas id="cortina" aria-hidden="true"></canvas>
+  <div id="palcoNome" aria-hidden="true"></div>
+  <h1>A única que nomeia cada calçado com o seu nome.</h1>
+  <div class="palco__cena"><div id="sapato"></div><div class="pedestal"><div class="pedestal__topo"></div><div class="pedestal__frente"><div id="ficha" aria-live="off"></div></div></div></div>
+  <div class="palco__elenco"><ul id="elenco"></ul><button type="button" id="pausa">Pausar</button></div>
+</section>
+
+<section class="nomes" id="nomes">
+  <div class="nomes__lado">
+    <h2>Cada nome vem de quem vive a marca</h2>
+    <p>Procure o seu. Se ainda não estiver aqui, conte para a loja.</p>
+    <form id="formNome" role="search"><label for="seuNome">Seu primeiro nome</label><input id="seuNome" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" enterkeyhint="search"></form>
+    <p id="seuNomeSaida" class="nomes__saida" aria-live="polite"></p>
+  </div>
+  <ul class="chamada" id="chamada"></ul>
+</section>
+
+<section class="colecao" id="colecao">
+  <div class="colecao__cabeca"><h2>Coleção</h2><p id="conta" class="nota" role="status"></p>
+    <p class="nota">Os preços são os que a loja publicou no Instagram em dezembro de 2026. Onde não há preço, a loja informa no WhatsApp.</p></div>
+  <div class="filtros">
+    <div class="filtros__tipos" id="tipos" role="group" aria-label="Tipo de produto"></div>
+    <button type="button" id="ate100" class="filtros__preco" aria-pressed="false">Até R$ 100</button>
+    <label class="filtros__busca"><span class="so-leitor">Buscar na coleção</span><input id="busca" type="search" placeholder="Buscar modelo ou cor" autocomplete="off"></label>
+    <label class="filtros__ordem"><span class="so-leitor">Ordenar</span><select id="ordem"><option value="loja">Seleção da loja</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="nome">Nome, de A a Z</option></select></label>
+  </div>
+  <ul class="grade" id="grade"></ul>
+  <div id="vazio" class="vazio" hidden><p>Nenhum modelo com essa busca.</p><button type="button" class="bt" id="limpar">Limpar filtros</button></div>
+  <p class="mais" id="maisBloco"><button type="button" class="bt" id="verTudo">Ver todos os modelos</button></p>
+</section>
+
+<section class="filme" aria-label="Campanha Sempre Presente">
+  <div class="filme__janela"><div class="filme__trilho">
+    <h2>Sempre<br>presente</h2>
+    <button type="button" data-ver="sabrynna" class="q q--a"><img src="img/campanha/veludo.webp" alt="Modelo deitada sobre veludo vermelho, cercada de tamancos Sabrynna" width="1080" height="1440" loading="lazy" decoding="async"><span>Sabrynna</span></button>
+    <button type="button" data-ver="francielly" class="q q--b"><img src="img/campanha/brincos.webp" alt="Modelo de branco segura a sandália Francielly diante da cortina" width="1034" height="1378" loading="lazy" decoding="async"><span>Francielly</span></button>
+    <button type="button" data-ver="mikaelly" class="q q--c"><img src="img/campanha/sentada.webp" alt="Modelo sentada entre caixas vermelhas usando o tamanco Mikaelly" width="1080" height="1350" loading="lazy" decoding="async"><span>Mikaelly</span></button>
+    <button type="button" data-ver="fio" class="q q--b"><img src="img/campanha/luvas.webp" alt="Modelo de luvas vermelhas com a rasteira fio ao lado do rosto" width="1080" height="1440" loading="lazy" decoding="async"><span>Rasteira fio</span></button>
+    <button type="button" data-ver="carol" class="q q--a"><img src="img/campanha/perfil.webp" alt="Modelo de perfil com a rasteira Carol nas mãos" width="1080" height="1350" loading="lazy" decoding="async"><span>Carol</span></button>
+    <button type="button" data-ver="escultural" class="q q--c"><img src="img/campanha/laco.webp" alt="Modelo sentada diante de um grande laço vermelho" width="1080" height="1440" loading="lazy" decoding="async"><span>Dedinho escultural</span></button>
+  </div></div>
+</section>
+
+<section class="presentes" id="presentes">
+  <div class="ideias__palco" aria-hidden="true">
+    <img class="ideias__foto ver" src="img/produtos/manta-1.webp" alt="" width="960" height="1280" loading="lazy" decoding="async">
+    <img class="ideias__foto" src="img/campanha/caixas.webp" alt="" width="1080" height="1440" loading="lazy" decoding="async">
+    <img class="ideias__foto" src="img/campanha/sacolas.webp" alt="" width="816" height="1448" loading="lazy" decoding="async">
+  </div>
+  <div class="ideias">
+    <h2>A sua loja de presentes</h2>
+    <article class="ideia"><img src="img/produtos/manta-1.webp" alt="Caixa vermelha com quatro rasteiras de brilho" width="960" height="1280" loading="lazy" decoding="async"><h3>Linha Presentear</h3><p>Rasteiras para amiga secreta, mãe, irmã ou para você. Aqui no site, a partir de R$&nbsp;79,99.</p><a class="bt bt--ouro" href="#colecao" data-filtro='{"ate100":true,"ordem":"menor"}'>Ver até R$ 100</a></article>
+    <article class="ideia"><img src="img/campanha/caixas.webp" alt="Mãos empilham caixas vermelhas da Ludut" width="1080" height="1440" loading="lazy" decoding="async"><h3>Gift Card</h3><p>Na dúvida do número ou do modelo, ela mesma escolhe. Nos valores de R$&nbsp;50 e R$&nbsp;100.</p><button type="button" class="bt bt--ouro" data-ver="gift-card">Escolher o valor</button></article>
+    <article class="ideia"><img src="img/campanha/sacolas.webp" alt="Três sacolas vermelhas da Ludut com papel de seda branco" width="816" height="1448" loading="lazy" decoding="async"><h3>Para a equipe ou a turma</h3><p>Acima de 10 produtos, a loja faz condição especial. Serve para empresa, confraternização e atacado.</p><a class="bt bt--ouro" target="_blank" rel="noopener" href="https://wa.me/558192364410?text=Oi%2C%20Ludut!%20Vim%20pelo%20site%20e%20quero%20saber%20as%20condi%C3%A7%C3%B5es%20para%20comprar%20em%20quantidade.">Falar com o atacado</a></article>
+  </div>
+</section>
+
+<section class="vozes" aria-labelledby="vozesT">
+  <div class="vozes__nota"><h2 id="vozesT">Nota 5,0 no Google</h2><p>São 14 avaliações: 11 da loja de Recife e 3 da loja de Vitória, em dezembro de 2026.</p></div>
+  <div class="falas" id="falas"></div>
+</section>
+
+<section class="lojas" id="lojas">
+  <h2>Venha provar</h2>
+  <div id="lojasLista"></div>
+</section>
+</main>
+
+<footer class="fim"><div class="fim__tela">
+  <canvas id="cortinaFim" aria-hidden="true"></canvas>
+  <div class="fim__antes"><p>Qual vai ser o seu?</p><a class="bt bt--ouro" href="#colecao">Voltar à coleção</a></div>
+  <div class="fim__depois"><span class="logo" role="img" aria-label="Ludut"></span>
+    <ul><li><a target="_blank" rel="noopener" href="https://www.instagram.com/lojaludut/">Instagram @lojaludut</a></li><li><a target="_blank" rel="noopener" href="https://chat.whatsapp.com/CkloY7RcUeRD0kU4afwR0M">Grupo de novidades no WhatsApp</a></li><li><a href="#lojas">Lojas em Vitória e Recife</a></li></ul>
+    <p>Fotos da própria loja. Pedido sujeito à confirmação de número, cor e valor.</p></div>
+</div></footer>
+
+<div id="espia" aria-hidden="true"></div>
+<div id="aviso" role="status"></div>
+
+<dialog id="produto" class="jan jan--produto" aria-labelledby="produtoNome"><button type="button" class="x" data-x aria-label="Fechar">×</button><div id="produtoCorpo" class="pj"></div></dialog>
+<dialog id="sacola" class="jan jan--lado" aria-labelledby="sacolaTitulo"><div class="sc__topo"><h2 id="sacolaTitulo" tabindex="-1">Sua sacola</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>
+  <ol id="passos"><li>Itens</li><li>Receber</li><li>Enviar</li></ol><div id="sacolaCorpo"></div></dialog>
+<dialog id="menu" class="jan jan--menu" aria-label="Menu"><button type="button" class="x" data-x aria-label="Fechar">×</button><nav><a href="#nomes">Nomes</a><a href="#colecao">Coleção</a><a href="#presentes">Presentes</a><a href="#lojas">Lojas</a></nav></dialog>
+
+<div id="carga" role="status" aria-label="Carregando a Ludut"><svg id="cargaLogo" viewBox="0 0 840 340" aria-hidden="true"></svg><button type="button">Pular abertura</button></div>
+<noscript><style>#carga{display:none}</style><p style="padding:2rem">Para ver o catálogo, ative o JavaScript ou fale com a loja: (81) 99169-0494.</p></noscript>
+<script type="module" src="js/main.js?v=9"></script>
+</body>
+</html>

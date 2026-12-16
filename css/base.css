@@ -1,0 +1,76 @@
+@font-face { font-family: Playfair; src: url(../fonts/playfair.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Playfair; src: url(../fonts/playfair-i.woff2) format('woff2'); font-weight: 300 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(../fonts/montserrat.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --cortina: #850006;      /* vinho da marca */
+  --coxia: #3a0006;        /* veludo na sombra */
+  --ouro: #f0c878;
+  --ouro-2: #d99f52;
+  --estudio: #efe9eb;      /* fundo das fotos da campanha */
+  --gesso: #fbf9f9;        /* pedestal */
+  --tinta: #2b090d;
+  --tinta-2: #6e4a4e;
+  --linha: #d9cdd0;
+  --nome: Playfair, 'Times New Roman', serif;
+  --texto: Montserrat, system-ui, sans-serif;
+  --margem: clamp(1.25rem, 4vw, 4rem);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-gaveta: cubic-bezier(.32, .72, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+html.carregando { background: #1a0003; }
+html.carregando, html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+body { font: 400 1rem/1.6 var(--texto); font-variant-numeric: lining-nums; color: var(--tinta); background: var(--gesso); overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+ul, ol { list-style: none; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+h2, h3 { font-family: var(--nome); font-weight: 400; font-style: italic; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(2.6rem, 6vw, 5.25rem); }
+:focus-visible { outline: 2px solid var(--cortina); outline-offset: 3px; border-radius: 3px; }
+.palco :focus-visible, .presentes :focus-visible, .fim :focus-visible, .filme :focus-visible, #carga :focus-visible, .topo--palco :focus-visible { outline-color: var(--ouro); }
+[hidden] { display: none !important; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pula { position: fixed; left: 1rem; top: -4rem; z-index: 99; background: var(--ouro); color: var(--tinta); padding: .7rem 1rem; }
+.pula:focus { top: 1rem; }
+.nota { font-size: .875rem; color: var(--tinta-2); }
+.logo { display: block; aspect-ratio: 805 / 305; background: linear-gradient(120deg, #ffe394, var(--ouro) 45%, var(--ouro-2)); -webkit-mask: url(../img/logo.svg) center / contain no-repeat; mask: url(../img/logo.svg) center / contain no-repeat; }
+
+.bt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .7rem 1.5rem; border-radius: 99px; background: var(--cortina); color: #fff; font-weight: 600; font-size: .95rem; text-decoration: none; text-align: center; transition: background-color .2s ease, color .2s ease, transform .14s var(--ease-out); }
+.bt:active { transform: scale(.97); }
+.bt--fio { background: transparent; color: var(--cortina); box-shadow: inset 0 0 0 1.5px currentColor; }
+.bt--ouro { background: linear-gradient(120deg, #ffe394, var(--ouro) 50%, var(--ouro-2)); color: var(--coxia); }
+.elo { color: var(--cortina); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .bt:hover { background-color: var(--coxia); } .bt--fio:hover { background: var(--cortina); color: #fff; }
+  .bt--ouro:hover { filter: brightness(1.07); }
+}
+
+.topo { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 68px; padding: 0 var(--margem); background: var(--gesso); border-bottom: 1px solid var(--linha); transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
+.topo__logo { grid-column: 2; grid-row: 1; padding: .4rem; } .topo__logo .logo { width: 112px; background: var(--cortina); transition: background-color .3s ease; }
+.topo__nav { grid-column: 1; grid-row: 1; display: flex; gap: 1.75rem; } .topo__nav a { text-decoration: none; font-weight: 500; font-size: .95rem; padding: .6rem 0; }
+.topo__dir { grid-column: 3; display: flex; justify-content: flex-end; gap: .35rem; }
+.topo__dir button { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
+.topo svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.topo__menu { display: none !important; }
+#sacolaN { position: absolute; right: 1px; top: 3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--cortina); color: #fff; font-size: .72rem; font-weight: 700; line-height: 19px; text-align: center; opacity: 0; transition: opacity .2s ease; }
+.cheia #sacolaN { opacity: 1; }
+.topo--palco { background: transparent; border-color: transparent; color: #fff; } .topo--palco .logo { background: var(--ouro); } .topo--palco #sacolaN { background: var(--ouro); color: var(--coxia); }
+@media (hover: hover) { .topo__nav a:hover { text-decoration: underline; text-underline-offset: .4em; } }
+.carregando .topo { opacity: 0; }
+.topo { transition: opacity .6s ease .5s, background-color .3s ease, border-color .3s ease, color .3s ease; }
+
+#aviso { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 60; padding: .85rem 1.4rem; border-radius: 99px; background: var(--coxia); color: #fff; font-weight: 500; white-space: nowrap; opacity: 0; transform: translate(-50%, 150%); pointer-events: none; transition: opacity .3s ease, transform .4s var(--ease-out); }
+#aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .topo { grid-template-columns: auto 1fr; height: 60px; } .topo__logo { grid-column: 1; margin-left: -.4rem; } .topo__logo .logo { width: 96px; } .topo__dir { grid-column: 2; }
+  .topo__nav { display: none; } .topo__menu { display: grid !important; }
+  .topo__dir { margin-right: -.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
