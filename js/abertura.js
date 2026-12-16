@@ -1,17 +1,14 @@
-/* Carregamento (a logo é escrita sobre a cortina fechada) e palco da abertura. */
-import { PECAS, CANETA } from './marca.js?v=9';
-import { criarCortina } from './cortina.js?v=9';
-import { achar } from './produtos.js?v=9';
-import { $, $$, esc, preco, calmo, espera, EASE, EASE_IO } from './util.js?v=9';
+/* Carregamento (a logo é escrita sobre a cortina fechada) e palco: a cliente escreve o
+   próprio nome, a cortina fecha e abre de novo com o calçado que tem esse nome. */
+import { PECAS, CANETA } from './marca.js?v=12';
+import { criarCortina } from './cortina.js?v=12';
+import { achar } from './produtos.js?v=12';
+import { LOJAS } from './config.js?v=12';
+import { lista, parecidos } from './nomes.js?v=12';
+import { $, $$, esc, precoFrase, foto, zap, calmo, espera, EASE } from './util.js?v=12';
 
-/* larg = largura do calçado em relação ao palco; giro = corrige o ângulo da foto para apoiar no pedestal */
-const ELENCO = [
-  { id: 'julya', larg: 92 }, { id: 'sabrynna', larg: 94 },
-  { id: 'thamires', larg: 86 }, { id: 'ladislene', larg: 70, giro: 6 }
-];
-const ESPERA = 6000;
-const palco = $('#inicio');
-let cortina, atual = -1, relogio = 0, vez = 0, pausado = calmo.matches, visivel = true, pronto = false;
+const palco = $('#inicio'), quadro = $('#cena'), campo = $('#seuNome'), saida = $('#saida');
+let cortina, vez = 0;
 
 /* ---------- Carregamento ---------- */
 function montaLogo() {
@@ -29,7 +26,6 @@ async function carregamento(imagens) {
   let pular; const pulou = new Promise((r) => { pular = r; });
   const tecla = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pular(); } };
   carga.addEventListener('click', pular); addEventListener('keydown', tecla);
-
   // a escrita só começa com a cortina pronta, para não engasgar
   await Promise.race([cortina.pronta, espera(1500)]);
   if (!calmo.matches) {
@@ -39,88 +35,53 @@ async function carregamento(imagens) {
     $$('#cargaLogo .letra').forEach((g, i) => g.animate([{ transform: 'translateY(210px)' }, { transform: 'none' }], { duration: 1000 * vel, delay: (850 + i * 90) * vel, easing: EASE, fill: 'both' }));
     await Promise.race([Promise.all([espera(2450 * vel), Promise.race([imagens, espera(6000)])]), pulou]);
   } else await Promise.race([imagens, espera(4000), pulou]);
-
   removeEventListener('keydown', tecla);
   document.documentElement.classList.remove('carregando');
-  const abre = cortina.mover(1, 2300);
-  if (!calmo.matches) {
-    carga.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.12)' }], { duration: 700, easing: EASE, fill: 'forwards' }).finished.then(() => carga.remove());
-    await espera(650);
-  } else carga.remove();
-  return abre;
+  if (!calmo.matches) carga.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.12)' }], { duration: 700, easing: EASE, fill: 'forwards' }).finished.then(() => carga.remove());
+  else carga.remove();
+  return cortina.mover(1, 2300);
 }
 
 /* ---------- Palco ---------- */
-const imagem = (id) => { const i = new Image(); i.src = `img/abertura/${id}.webp`; return i.decode().then(() => i); };
-const cache = {};
-const carrega = (id) => (cache[id] ??= imagem(id).catch((e) => { delete cache[id]; throw e; }));
+/* A letra gigante encolhe conforme o nome cresce */
+const cabe = () => campo.style.setProperty('--n', Math.max(6, campo.value.length || campo.placeholder.length));
+const carrega = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); };
+const marca = (id) => $$('#elenco button').forEach((b) => (b.dataset.nome === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
 
-async function entrar(i) {
-  if (i === atual) return agenda();
-  const minha = ++vez, e = ELENCO[i], p = achar(e.id); clearTimeout(relogio);
-  let img; try { img = await carrega(e.id); } catch { if (minha === vez) agenda(); return; }
-  if (minha !== vez) return;
-  const sentido = i >= atual ? 1 : -1, calma = calmo.matches; atual = i;
-
-  const cena = $('#sapato'), velho = $('.sapato:not(.sai)', cena), novo = document.createElement('div');
-  novo.className = 'sapato'; novo.style.width = e.larg + '%'; novo.style.setProperty('--giro', (e.giro || 0) + 'deg');
-  img.alt = `${p.rotulo} ${p.nome}`; novo.append(img); cena.append(novo);
-  if (velho) {
-    velho.classList.add('sai'); velho.setAttribute('aria-hidden', 'true');
-    if (calma) velho.remove();
-    else velho.animate([{ transform: 'translateX(-50%)', opacity: 1 }, { transform: `translateX(${-50 - 70 * sentido}%) rotate(${-5 * sentido}deg)`, opacity: 0 }], { duration: 520, easing: EASE_IO, fill: 'forwards' }).finished.then(() => velho.remove(), () => velho.remove());
-  }
-  if (!calma) novo.animate([{ transform: `translateX(${-50 + 80 * sentido}%) rotate(${6 * sentido}deg)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 1200, delay: velho ? 260 : 120, easing: EASE, fill: 'backwards' });
-
-  const nome = $('#palcoNome'), antigo = $('.nomao:not(.sai)', nome), big = document.createElement('span');
-  big.className = 'nomao'; big.style.setProperty('--n', Math.max(5, p.nome.length)); big.innerHTML = [...p.nome].map((l) => `<span><i>${esc(l)}</i></span>`).join('');
-  nome.append(big);
-  if (antigo) { antigo.classList.add('sai'); if (calma) antigo.remove(); else antigo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease', fill: 'forwards' }).finished.then(() => antigo.remove(), () => antigo.remove()); }
-  if (!calma) $$('i', big).forEach((l, k) => l.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1100, delay: 260 + k * 45, easing: EASE, fill: 'backwards' }));
-
-  const ficha = $('#ficha');
-  ficha.innerHTML = `<p class="ficha__nome">${esc(p.rotulo)} ${esc(p.nome)}</p><p class="ficha__preco">${preco(p)}</p><button type="button" class="bt" data-ver="${p.id}">Ver ${esc(p.nome)}</button>`;
-  if (!calma) [...ficha.children].forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 380 + k * 60, easing: EASE, fill: 'backwards' }));
-  $$('#elenco button').forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
-  agenda();
-}
-function agenda() {
-  clearTimeout(relogio);
-  const corre = pronto && !pausado && visivel && !document.hidden && !$('dialog[open]');
-  palco.classList.toggle('corre', corre);
-  if (corre) relogio = setTimeout(() => entrar((atual + 1) % ELENCO.length), ESPERA);
-}
-function pintaPausa() {
-  const b = $('#pausa'); b.textContent = pausado ? 'Continuar' : 'Pausar'; b.setAttribute('aria-label', pausado ? 'Continuar a troca automática' : 'Pausar a troca automática');
-  if (cortina) { cortina.parada = pausado; }
+async function chamar(p, dito) {
+  const minha = ++vez, img = carrega(foto(p, 1));
+  campo.value = p.nome; cabe(); campo.blur(); saida.textContent = ''; marca(p.id);
+  await cortina.mover(0, 800); if (minha !== vez) return;
+  const nova = await img; if (minha !== vez) return;
+  palco.classList.add('achou');
+  if (nova) { nova.alt = `${p.rotulo} ${p.nome}`; quadro.replaceChildren(nova); }
+  saida.innerHTML = `<span>${dito ? `${esc(dito)}, este é o seu. ` : ''}${precoFrase(p)}.</span> <button type="button" class="bt bt--fio" data-ver="${p.id}">Ver ${esc(p.nome)}</button>`;
+  return cortina.mover(1, 1500);
 }
 
 export async function abertura() {
-  cortina = criarCortina($('#cortina'), { borda: .075 });
-  cortina.y = .52;
-  $('#elenco').innerHTML = ELENCO.map((e) => `<li><button type="button" data-cena="${e.id}">${esc(achar(e.id).nome)}<i></i></button></li>`).join('');
-  $('#elenco').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cena]'); if (b) entrar(ELENCO.findIndex((e) => e.id === b.dataset.cena)); });
-  $('#pausa').addEventListener('click', () => { pausado = !pausado; pintaPausa(); agenda(); });
-  pintaPausa();
-  document.addEventListener('visibilitychange', agenda);
-  document.addEventListener('ludut:janela', agenda);
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; agenda(); }, { threshold: .3 }).observe(palco);
-  // o refletor acompanha o mouse
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !calmo.matches) {
-    palco.addEventListener('pointermove', (e) => { if (pausado) return; cortina.x = .5 + (e.clientX / innerWidth - .5) * .35; cortina.y = .52 - (e.clientY / innerHeight - .5) * .2; });
-    palco.addEventListener('pointerleave', () => { cortina.x = .5; cortina.y = .52; });
-  }
-  // arrastar troca de calçado no celular
-  let x0 = null, y0 = 0;
-  palco.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  palco.addEventListener('touchend', (e) => {
-    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) entrar((atual + (dx < 0 ? 1 : -1) + ELENCO.length) % ELENCO.length);
-  }, { passive: true });
+  cortina = criarCortina($('#cortina'), { vazada: true, borda: .29 });
+  // a foto ocupa o meio do palco; cada folha da cortina aberta fica com o que sobra
+  const medir = () => { cortina.borda = Math.max(.02, (1 - quadro.offsetWidth / palco.offsetWidth) / 2 + .014); };
+  new ResizeObserver(medir).observe(palco); medir(); cabe();
+  $('#elenco').innerHTML = lista.map((p) => `<li><button type="button" data-nome="${p.id}">${esc(p.nome)}</button></li>`).join('');
+  $('#elenco').addEventListener('click', (e) => { const b = e.target.closest('[data-nome]'); if (b) chamar(achar(b.dataset.nome)); });
 
-  await carregamento(Promise.allSettled([carrega(ELENCO[0].id), document.fonts.ready]));
-  pronto = true; palco.classList.add('aceso');
-  await entrar(0);
-  // os outros calçados ficam prontos (baixados e decodificados) antes da vez deles
-  for (const e of ELENCO) await carrega(e.id).catch(() => {});
+  campo.addEventListener('focus', () => campo.select());
+  campo.addEventListener('input', () => {
+    palco.classList.remove('achou');
+    cabe(); const r = parecidos(campo.value); marca(r[0]?.p.id);
+    saida.textContent = r.length ? (r[0].g === 0 ? 'Tem, sim. Abra a cortina.' : `O mais parecido é ${r[0].p.nome}.`) : '';
+  });
+  $('#formNome').addEventListener('submit', (e) => {
+    e.preventDefault(); const dito = campo.value.trim().split(/\s+/)[0].slice(0, 20), r = parecidos(dito);
+    if (!dito) { campo.focus(); saida.textContent = 'Escreva o seu primeiro nome.'; return; }
+    if (r.length) { chamar(r[0].p, r[0].g === 0 ? dito : ''); return; }
+    saida.innerHTML = `<span>${esc(dito)} ainda não está na coleção do site.</span> <a class="bt bt--fio" target="_blank" rel="noopener" href="${zap(LOJAS[0].whatsapp, `Oi, Ludut! Meu nome é ${dito}. Já existe um calçado com o meu nome?`)}">Perguntar à loja</a>`;
+  });
+  const pausa = $('#pausa');
+  const pinta = () => { pausa.textContent = cortina.parada ? 'Mover a cortina' : 'Parar a cortina'; };
+  pausa.addEventListener('click', () => { cortina.parada = !cortina.parada; pinta(); document.dispatchEvent(new CustomEvent('ludut:pausa', { detail: cortina.parada })); });
+  pinta();
+  await carregamento(Promise.allSettled([$('img', quadro).decode(), document.fonts.ready]));
 }

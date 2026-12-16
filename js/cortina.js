@@ -1,9 +1,9 @@
 /* Liga um <canvas> à cortina de veludo (veludo.js) e a conversa entre os dois.
    Sem WebGL, o canvas sai e fica o fundo em CSS. */
-import { calmo } from './util.js?v=9';
+import { calmo } from './util.js?v=12';
 
-export function criarCortina(canvas, { borda = .07, aberta = 0, luz = 1 } = {}) {
-  const v = { aberta, luz, x: .5, y: .5, parada: calmo.matches };
+export function criarCortina(canvas, { borda = .07, aberta = 0, luz = 1, vazada = false } = {}) {
+  const v = { aberta, luz, borda, x: .5, y: .5, parada: calmo.matches };
   let manda = () => {}, visivel = true, fimMover = null, fila = null, aoProntar; const c = { pronta: new Promise((r) => { aoProntar = r; }) };
   // mudanças do mesmo instante viajam juntas
   const muda = (o) => { if (!fila) { fila = {}; queueMicrotask(() => { const f = fila; fila = null; manda({ muda: f }); }); } Object.assign(fila, o); };
@@ -15,12 +15,12 @@ export function criarCortina(canvas, { borda = .07, aberta = 0, luz = 1 } = {}) 
     if (x === 'fim') fimMover?.();
   };
   const inicial = { ...v, w: canvas.offsetWidth, h: canvas.offsetHeight };
-  const naPagina = async () => { const { motor } = await import('./veludo.js?v=9'); const m = motor(canvas, borda, ouve); manda = (d) => { if (d.muda) m.muda(d.muda); if (d.mover) m.mover(...d.mover); }; manda({ muda: { ...inicial, ...v } }); };
+  const naPagina = async () => { const { motor } = await import('./veludo.js?v=12'); const m = motor(canvas, vazada, ouve); manda = (d) => { if (d.muda) m.muda(d.muda); if (d.mover) m.mover(...d.mover); }; manda({ muda: { ...inicial, ...v } }); };
   if (canvas.transferControlToOffscreen && window.Worker) {
-    const w = new Worker(new URL('./veludo.js?v=9', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./veludo.js?v=12', import.meta.url), { type: 'module' });
     w.onmessage = (e) => ouve(e.data); w.onerror = () => ouve('falhou');
     const fora = canvas.transferControlToOffscreen();
-    manda = (d) => w.postMessage(d); w.postMessage({ canvas: fora, borda, muda: inicial }, [fora]);
+    manda = (d) => w.postMessage(d); w.postMessage({ canvas: fora, vazada, muda: inicial }, [fora]);
   } else naPagina().catch(() => ouve('falhou'));
 
   const corre = () => muda({ corre: visivel && !document.hidden && !document.querySelector('dialog[open]') });

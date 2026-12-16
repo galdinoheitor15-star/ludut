@@ -1,4 +1,4 @@
-import { FERIADOS } from './config.js?v=9';
+import { FERIADOS } from './config.js?v=12';
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -6,6 +6,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 export const dinheiro = (v) => BRL.format(v);
 export const preco = (p) => (p.preco == null ? 'Preço sob consulta' : p.valores ? `${p.valores.map(dinheiro).join(' ou ')}` : dinheiro(p.preco));
+/* "Tamanco, R$ 199,99" ou "Tamanco, preço sob consulta"; o rótulo só entra quando o nome não diz o tipo */
+export const precoFrase = (p) => (p.proprio ? `${p.rotulo}, ${preco(p).replace('Preço', 'preço')}` : preco(p));
 export const semAcento = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 export const zap = (fone, texto) => `https://wa.me/${fone}?text=${encodeURIComponent(texto)}`;
 export const foto = (p, i = 1, mini = false) => `img/produtos/${p.id}-${i}${mini ? '-p' : ''}.webp`;

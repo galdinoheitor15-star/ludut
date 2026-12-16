@@ -1,6 +1,6 @@
 /* Movimento ligado à rolagem. Nada começa escondido: sem JavaScript a página inteira aparece. */
-import { criarCortina } from './cortina.js?v=9';
-import { $, $$, calmo, EASE } from './util.js?v=9';
+import { criarCortina } from './cortina.js?v=12';
+import { $, $$, calmo, EASE } from './util.js?v=12';
 
 const largo = matchMedia('(min-width: 901px)');
 const nativo = CSS.supports('animation-timeline: --x') && CSS.supports('view-timeline-name: --x');
@@ -8,19 +8,18 @@ const nativo = CSS.supports('animation-timeline: --x') && CSS.supports('view-tim
 export function movimento() {
   const topo = $('.topo');
   const faixa = $('.filme'), trilho = $('.filme__trilho'), janela = $('.filme__janela');
-  const fim = $('.fim'), fotos = $$('.ideias__foto'), ideias = $$('.ideia');
+  const fim = $('.fim');
 
   // topo claro quando a abertura sai de trás dele
   new IntersectionObserver(([e]) => topo.classList.toggle('topo--palco', e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' }).observe($('#inicio'));
 
   // a cortina do fim só é criada quando a pessoa chega perto
-  let pano = null, fimPerto = false;
+  let pano = null, fimPerto = false, parado = false;
   const perto = new IntersectionObserver(([e]) => {
     fimPerto = e.isIntersecting;
-    if (fimPerto && !pano) { pano = criarCortina($('#cortinaFim'), { borda: .06, aberta: calmo.matches ? 0 : 1, luz: .75 }); pano.y = .55; if (parado()) pano.parada = true; }
+    if (fimPerto && !pano) { pano = criarCortina($('#cortinaFim'), { borda: innerWidth < 900 ? .03 : .06, aberta: calmo.matches ? 0 : 1, luz: .75 }); pano.y = .55; if (parado) pano.parada = true; }
     if (fimPerto) rolar();
   }, { rootMargin: '120% 0px' });
-  const parado = () => $('#pausa').textContent === 'Continuar';
 
   /* Faixa da campanha: no computador corre para o lado enquanto a página desce. Onde o
      navegador permite, quem move é o CSS (view-timeline), no mesmo ritmo da rolagem. */
@@ -50,11 +49,6 @@ export function movimento() {
   // foco pelo teclado dentro da faixa presa: leva a página até a foto
   trilho.addEventListener('focusin', (e) => { if (!curso || !e.target.matches(':focus-visible')) return; janela.scrollLeft = 0; const x = e.target.offsetLeft; scrollTo({ top: faixaY + Math.min(curso, Math.max(0, x - 120)) }); });
 
-  // presentes: a foto muda conforme a ideia que está sendo lida
-  const troca = (i) => fotos.forEach((f, k) => { f.classList.toggle('ver', k <= i); });
-  const ob = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) troca(ideias.indexOf(e.target)); }), { rootMargin: '-50% 0px -49% 0px' });
-  ideias.forEach((i) => ob.observe(i));
-
   // fotos das lojas assentam ao chegar, uma vez
   if (!calmo.matches) {
     const abre = new IntersectionObserver((l) => l.forEach(({ target: el, isIntersecting }) => {
@@ -63,6 +57,6 @@ export function movimento() {
     }), { threshold: .2 });
     $$('[data-abre]').forEach((el) => abre.observe(el));
   }
-  // pausa global do que se move sozinho no fim
-  $('#pausa').addEventListener('click', () => { if (pano) { pano.parada = parado(); } });
+  // o botão da abertura vale para as duas cortinas
+  document.addEventListener('ludut:pausa', (e) => { parado = e.detail; if (pano) pano.parada = parado; });
 }

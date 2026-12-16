@@ -3,7 +3,7 @@
    é macio, não perde nada), balanço parado a 30 quadros e compilação sem travar. */
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAG = `precision highp float;
-uniform vec2 R; uniform float T, O, N, I, B; uniform vec2 L;
+uniform vec2 R; uniform float T, O, N, I, B, V; uniform vec2 L;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
 float fase(float s, float y, float n){
   return s*n*6.2832 + .9*sin(s*n*2.1+1.3) + .5*sin(s*n*4.7+.4)
@@ -34,7 +34,7 @@ void main(){
   float sombra = smoothstep(.0, .10, m-w);
   c *= mix(1., .25+.75*sombra, step(.002, O));
   if (m < w){
-    float s = m/w*.5, n = N*mix(1., .5, O);
+    float s = m/w*.5, n = N*mix(1., .5 + .9*B, O);
     float g = fase(s+lado*3.1, u.y, n);
     vec3 v = veludo(g, s+lado*3.1, n);
     v *= .80 + .35*exp(-dot(d,d)*1.6);
@@ -44,14 +44,15 @@ void main(){
   c *= .72 + .28*smoothstep(0.,.35,u.y);          // escurece perto do chão
   c *= 1. - .45*smoothstep(.72,1.,u.y);            // e perto do teto
   c += (h(gl_FragCoord.xy)-.5)*.018;
-  gl_FragColor = vec4(c, 1.);
+  if (V > .5 && m >= w) { float a = (1.-sombra)*.72; gl_FragColor = vec4(vec3(.06,0.,.01)*a, a); }
+  else gl_FragColor = vec4(c, 1.);
 }`;
 
 
 const TETO = 520000;
-export function motor(canvas, borda, avisa) {
-  const c = { aberta: 0, luz: 1, x: .5, y: .5, parada: false, corre: true, w: 2, h: 2 };
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false });
+export function motor(canvas, vazada, avisa) {
+  const c = { aberta: 0, luz: 1, x: .5, y: .5, parada: false, corre: true, borda: .07, w: 2, h: 2 };
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: vazada, depth: false, stencil: false });
   if (!gl) { avisa('falhou'); return { muda() {}, mover() { avisa('fim'); } }; }
   const par = gl.getExtension('KHR_parallel_shader_compile');
   const sh = (t, f) => { const x = gl.createShader(t); gl.shaderSource(x, f); gl.compileShader(x); return x; };
@@ -71,7 +72,7 @@ export function motor(canvas, borda, avisa) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     const asp = canvas.width / canvas.height;
     gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform1f(u.T, tempo); gl.uniform1f(u.O, c.aberta);
-    gl.uniform1f(u.N, Math.max(5, 7.4 * asp)); gl.uniform1f(u.I, c.luz); gl.uniform1f(u.B, asp < .8 ? borda * .35 : borda);
+    gl.uniform1f(u.N, Math.max(5, 7.4 * asp)); gl.uniform1f(u.I, c.luz); gl.uniform1f(u.B, c.borda); gl.uniform1f(u.V, vazada ? 1 : 0);
     gl.uniform2f(u.L, lx, ly); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function passo(t) {
@@ -98,11 +99,11 @@ export function motor(canvas, borda, avisa) {
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    u = Object.fromEntries(['R', 'T', 'O', 'N', 'I', 'B', 'L'].map((k) => [k, gl.getUniformLocation(pr, k)]));
+    u = Object.fromEntries(['R', 'T', 'O', 'N', 'I', 'B', 'V', 'L'].map((k) => [k, gl.getUniformLocation(pr, k)]));
     medir(); lx = c.x; ly = c.y; pintar(); avisa('pronta'); acordar();
   })();
   return {
-    muda(o) { const tam = 'w' in o; if (anim) delete o.aberta; Object.assign(c, o); if (tam) medir(); if (tam || 'aberta' in o) pintar(); acordar(); },
+    muda(o) { const tam = 'w' in o; if (anim) delete o.aberta; Object.assign(c, o); if (tam) medir(); if (tam || 'aberta' in o || 'borda' in o) pintar(); acordar(); },
     mover(para, ms) { anim = { de: c.aberta, para, ms, t0: null }; acordar(); }
   };
 }
@@ -110,7 +111,7 @@ export function motor(canvas, borda, avisa) {
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   let m = null;
   self.onmessage = ({ data: d }) => {
-    if (d.canvas) m = motor(d.canvas, d.borda, (x) => self.postMessage(x));
+    if (d.canvas) m = motor(d.canvas, d.vazada, (x) => self.postMessage(x));
     if (d.muda) m.muda(d.muda);
     if (d.mover) m.mover(...d.mover);
   };

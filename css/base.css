@@ -21,6 +21,7 @@
 * { box-sizing: border-box; margin: 0; }
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 html.carregando { background: #1a0003; }
+html:has(dialog[open]) { background: var(--cortina); }
 html.carregando, html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 body { font: 400 1rem/1.6 var(--texto); font-variant-numeric: lining-nums; color: var(--tinta); background: var(--gesso); overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }

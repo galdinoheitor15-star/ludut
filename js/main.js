@@ -1,10 +1,9 @@
-import { LOJAS, AVALIACOES } from './config.js?v=9';
-import { $, $$, esc, zap, horarioDe } from './util.js?v=9';
-import { abertura } from './abertura.js?v=9';
-import { nomes } from './nomes.js?v=9';
-import { loja } from './loja.js?v=9';
-import { sacola } from './sacola.js?v=9';
-import { movimento } from './movimento.js?v=9';
+import { LOJAS, AVALIACOES } from './config.js?v=12';
+import { $, $$, esc, zap, horarioDe } from './util.js?v=12';
+import { abertura } from './abertura.js?v=12';
+import { loja } from './loja.js?v=12';
+import { sacola } from './sacola.js?v=12';
+import { movimento } from './movimento.js?v=12';
 
 $('#lojasLista').innerHTML = LOJAS.map((l) => {
   const h = horarioDe(l);
@@ -14,7 +13,10 @@ $('#lojasLista').innerHTML = LOJAS.map((l) => {
     ${h.linhas ? `<dl><div class="dl__t"><dt>${h.titulo}</dt></div>${h.linhas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}
     <p class="loja__acoes"><a class="bt" target="_blank" rel="noopener" href="${zap(l.whatsapp, 'Oi, Ludut! Vim pelo site.')}">WhatsApp ${l.fone}</a><a class="elo" target="_blank" rel="noopener" href="${l.mapa}">Como chegar</a></p></div></article>`;
 }).join('');
-$('#falas').innerHTML = AVALIACOES.map((a) => `<figure><blockquote>${esc(a.t)}</blockquote><figcaption>${esc(a.n)}, loja de ${esc(a.l)}</figcaption></figure>`).join('');
+// avaliações: uma de cada vez, quem vira a página é a pessoa
+let fala = 0;
+const falar = (i) => { fala = (i + AVALIACOES.length) % AVALIACOES.length; const a = AVALIACOES[fala]; $('#fala').innerHTML = `<blockquote>${esc(a.t)}</blockquote><figcaption>${esc(a.n)}, loja de ${esc(a.l)}</figcaption>`; $('#falaN').textContent = `${fala + 1} de ${AVALIACOES.length}`; };
+$('#falaVolta').addEventListener('click', () => falar(fala - 1)); $('#falaVai').addEventListener('click', () => falar(fala + 1)); falar(0);
 
 // janelas: fechar no X e no fundo
 $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.close(); }));
@@ -24,5 +26,5 @@ $('#abreMenu').addEventListener('click', () => { menu.showModal(); document.disp
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.close(); });
 menu.addEventListener('close', () => document.dispatchEvent(new Event('ludut:janela')));
 
-sacola(); loja(); nomes(); movimento();
+sacola(); loja(); movimento();
 abertura().catch((e) => { console.error(e); document.documentElement.classList.remove('carregando'); $('#carga')?.remove(); });
